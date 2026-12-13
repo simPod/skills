@@ -162,12 +162,19 @@ approve or merge as part of the fix.
 
 ## Run a merge or fix batch
 
-Run the selected workflow once per distinct request, in order. Before acting on
-each request, read its live state, head, base, and required checks again: an
-earlier merge can change the target branch and require a rebase and fresh CI. If
-GitHub or GitLab already shows a selected request as merged, report that result
-and move on. If an individual request is blocked, report the blocker and
-continue with other selected requests that can proceed independently.
+Process each distinct selected request. For merges, use the selection order as
+a tie-breaker unless the user specifies a merge order. Prioritize requests
+that are ready and can merge without conflicts. When ready requests overlap,
+check their combined diffs and favor an order that avoids unnecessary rebases.
+For example, merge a green, independent update while another update needs a
+lockfile refresh or is waiting for CI. Respect real dependencies between
+requests and all merge requirements.
+
+Before acting on each request, read its live state, head, base, and required
+checks again: an earlier merge can require a rebase and fresh CI. If GitHub
+or GitLab already shows a selected request as merged, report that result and
+move on. If a request is blocked, report the blocker and continue with other
+selected requests that can proceed independently.
 
 After each request attempt, including a blocked attempt, list the project's open
 Renovate requests again and track new ones in the same session. Tracking does
