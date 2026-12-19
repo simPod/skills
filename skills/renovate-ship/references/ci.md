@@ -6,7 +6,8 @@
    requirement. For TeamCity, load `teamcity-cli`, match the runs to the MR
    revision, and watch the relevant runs to completion. Do not mistake a
    successful GitLab pipeline or a passing run for an older revision for a
-   passing external check.
+   passing external check. A required external status that has not appeared on
+   the head yet is pending, not passed; a watcher must wait for it by name.
 2. If required checks are queued or running, wait in the current task with a
    bounded provider watch. Continue when it returns, using background tool
    completion when available. While waiting, report progress if useful; pending
@@ -16,7 +17,13 @@
 3. If a check fails, inspect the failed job logs and identify the cause.
    Distinguish an update-related failure from a transient failure or unrelated
    baseline failure. Leave dependency and security audit findings and jobs alone
-   unless separately requested.
+   unless separately requested. For a job that failed on an overloaded runner or
+   by timeout, retry the job; do not rebase. For a failure in code the update
+   does not touch, check the same job on the target branch's latest pipelines
+   and recent commits first. If a newer target commit already fixes it, rebase
+   the request onto the target; do not propose a separate fix. If the target is
+   still broken, report the breaking commit instead of fixing it on the Renovate
+   branch.
 4. Fix the cause in a clean worktree for the same request's source branch.
    Preserve the Renovate update and unrelated work. Do not weaken checks. Push
    only to that request's source branch, then wait for the required checks on

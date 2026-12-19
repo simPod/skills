@@ -78,6 +78,10 @@ Use this step only when run without arguments or after a merge or fix attempt.
    `glab mr update <full-mr-url> --title "<unchanged title>"`, passing the title
    as one literal argument and preserving all other fields. This is the native
    tracker's automatic adoption route. Keep the real CLI result and URL visible.
+   Run each update as its own shell call, with no `cd`, `&&`, `;`, loop, or
+   `echo` around it; set the shell working directory or `--repo` instead. The
+   tracker adopts only a call whose sole and final command is the update and
+   whose last output line is the MR URL.
 2. Verify the saved tracker link when accessible. If automatic adoption is
    unavailable or fails on GitLab, give the exact `/mr-track <full-mr-url>`
    fallback for the owning TUI session. Do not submit it as a chat prompt, edit
@@ -138,18 +142,26 @@ Do not change tracker state, the request, or its branch.
 
 1. Read the live request and diff. Make sure the update matches the dependency,
    it is not a draft, and no material concern blocks merge.
-2. Follow [the CI workflow](references/ci.md) for the selected request. Wait for
+2. On GitLab, approve the reviewed head right away; approval does not merge, so
+   do not wait for CI first. Verify the authenticated account is the user's
+   intended account, then run
+   `glab mr approve <iid> --repo <project-url> --sha <head-sha>`. Approve again
+   whenever the head changes. Do not use another identity, post a comment, or
+   bypass approval rules.
+3. Follow [the CI workflow](references/ci.md) for the selected request. Wait for
    queued or running checks. If a required check fails, fix it within scope
    without asking again, then wait for CI on the new revision. Continue the
    original merge once all required checks pass for the current head. Do not
    schedule an auto-merge or ask the user to repeat the merge command.
-3. For GitHub, follow the guarded merge steps in
-   [the GitHub workflow](references/github.md). For GitLab, verify the
-   authenticated account is the user's intended account. If it has not approved
-   the current revision, use
-   `glab mr approve <iid> --repo <project-url> --sha <head-sha>`. Do not use
-   another identity, post a comment, or bypass approval rules.
-4. On GitLab, confirm merge is allowed, then run
+4. For GitHub, follow the guarded merge steps in
+   [the GitHub workflow](references/github.md). On GitLab, merge as soon as
+   required checks pass on the approved head. Being behind the target branch's
+   tip does not block a merge, even with fast-forward or semi-linear merge
+   methods: GitLab rebases during the merge when it can. Rebase first only when
+   GitLab reports `need_rebase` or `conflict`, or when the head needs a fix that
+   has since landed on the target branch. A rebase discards the green pipeline,
+   so never rebase only because the target moved. Confirm merge is allowed, then
+   run
    `glab mr merge <iid> --repo <project-url> --sha <head-sha> --auto-merge=false --yes`.
    Use the project's merge settings; do not bypass protections or substitute an
    approval or merge of a different revision. Check the live MR state and only
@@ -162,19 +174,20 @@ approve or merge as part of the fix.
 
 ## Run a merge or fix batch
 
-Process each distinct selected request. For merges, use the selection order as
-a tie-breaker unless the user specifies a merge order. Prioritize requests
-that are ready and can merge without conflicts. When ready requests overlap,
-check their combined diffs and favor an order that avoids unnecessary rebases.
-For example, merge a green, independent update while another update needs a
-lockfile refresh or is waiting for CI. Respect real dependencies between
-requests and all merge requirements.
+Process each distinct selected request. Review and approve every selected
+request, then wait for their CI in parallel. Do not queue one request behind
+another's merge, and do not rebase a request in advance because another merge
+will move the target branch. Merge each request as soon as its own required
+checks pass. When several are ready at once, use the selection order as a
+tie-breaker unless the user specifies a merge order. Respect real dependencies
+between requests and all merge requirements.
 
 Before acting on each request, read its live state, head, base, and required
-checks again: an earlier merge can require a rebase and fresh CI. If GitHub
-or GitLab already shows a selected request as merged, report that result and
-move on. If a request is blocked, report the blocker and continue with other
-selected requests that can proceed independently.
+checks again. Rebase or refresh a request only when the host reports that it
+needs a rebase or has a conflict after an earlier merge. If GitHub or GitLab
+already shows a selected request as merged, report that result and move on. If a
+request is blocked, report the blocker and continue with other selected requests
+that can proceed independently.
 
 After each request attempt, including a blocked attempt, list the project's open
 Renovate requests again and track new ones in the same session. Tracking does

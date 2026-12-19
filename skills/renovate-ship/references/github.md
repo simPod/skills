@@ -31,10 +31,12 @@
    current PR head. Recheck and review a replacement revision before using its
    CI.
 2. For a transient failure, rerun the failed workflow jobs after the cause
-   clears. If fresh CI needs a newer base, update the PR branch only when this
-   preserves the intended diff. For a real conflict or CI fix, follow the shared
-   CI workflow and regenerate any conflicted lockfile with its package manager.
-   Preserve the dependency update and existing checks.
+   clears. Do not update the PR branch only because the base moved. Update it
+   when GitHub reports `mergeStateStatus` `BEHIND` under a rule that requires
+   up-to-date branches, or when a needed fix has landed on the base, and only
+   when this preserves the intended diff. For a real conflict or CI fix, follow
+   the shared CI workflow and regenerate any conflicted lockfile with its
+   package manager. Preserve the dependency update and existing checks.
 3. Before merging, verify the intended GitHub account, current head, diff,
    required approvals, passing checks, and conflict-free state. Do not post an
    unsolicited review or bypass required reviewers. If GitHub blocks merge,
