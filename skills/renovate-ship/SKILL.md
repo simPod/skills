@@ -169,8 +169,13 @@ Do not change tracker state, the request, or its branch.
    required check fails, fix it within scope without asking again. After a new
    head, approve it and enable auto-merge for it again. If the host cancels
    auto-merge, check why and re-enable it for the same verified head once
-   allowed. Do not ask the user to repeat the merge command. Check the live
-   state and only report a request as merged when the host confirms it.
+   allowed. GitLab cancels auto-merge whenever the target branch is updated, so
+   on a busy target run a bounded background loop for each verified head: merge
+   it with `--sha <head-sha> --auto-merge=false` as soon as GitLab reports
+   `mergeable`, re-enable auto-merge while checks still run, and stop when it
+   merges, the head changes, or a check fails. Do not ask the user to repeat the
+   merge command. Check the live state and only report a request as merged when
+   the host confirms it.
 
 ## Fix a selected request
 
