@@ -42,8 +42,10 @@
    unsolicited review or bypass required reviewers. If GitHub blocks merge,
    report the reason.
 4. Select a merge method allowed by the repository and its conventions. Run
-   `gh pr merge <url> --match-head-commit <head-sha> <merge-method-flag>` (for
-   example, `--squash`). Do not use `--admin` or `--auto`. When a merge queue is
-   required, submit an eligible PR through the normal queue without a
-   merge-method flag, only after all required pre-queue conditions pass. Recheck
-   live state and report a queued PR as pending until GitHub confirms `MERGED`.
+   `gh pr merge <url> --auto --match-head-commit <head-sha> <merge-method-flag>`
+   (for example, `--squash`) as soon as the head is reviewed, so GitHub merges
+   when requirements pass. If the repository does not allow auto-merge, run the
+   same command without `--auto` once checks pass. Never use `--admin`. When a
+   merge queue is required, submit the PR through the normal queue without a
+   merge-method flag. Recheck live state and report a pending or queued PR as
+   pending until GitHub confirms `MERGED`.

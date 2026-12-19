@@ -17,8 +17,8 @@ and dependency selection from the user's wording. The standard forms are:
   request without tracking.
 - `see <dependency>[, <dependency> ...]`: show release notes for selected
   updates without making changes.
-- `merge <dependency>[, <dependency> ...]`: wait for CI, fix in-scope CI
-  failures, and merge selected requests, including GitLab's approval step.
+- `merge <dependency>[, <dependency> ...]`: approve selected requests, enable
+  auto-merge, and fix in-scope CI failures until they merge.
 - `fix <dependency>[, <dependency> ...]`: fix CI for selected requests without
   approving or merging them.
 
@@ -151,24 +151,26 @@ Do not change tracker state, the request, or its branch.
    `glab mr approve <iid> --repo <project-url> --sha <head-sha>`. Approve again
    whenever the head changes. Do not use another identity, post a comment, or
    bypass approval rules.
-3. Follow [the CI workflow](references/ci.md) for the selected request. Wait for
-   queued or running checks. If a required check fails, fix it within scope
-   without asking again, then wait for CI on the new revision. Continue the
-   original merge once all required checks pass for the current head. Do not
-   schedule an auto-merge or ask the user to repeat the merge command.
-4. For GitHub, follow the guarded merge steps in
-   [the GitHub workflow](references/github.md). On GitLab, merge as soon as
-   required checks pass on the approved head. Being behind the target branch's
-   tip does not block a merge, even with fast-forward or semi-linear merge
-   methods: GitLab rebases during the merge when it can. Rebase first only when
-   GitLab reports `need_rebase` or `conflict`, or when the head needs a fix that
-   has since landed on the target branch. A rebase discards the green pipeline,
-   so never rebase only because the target moved. Confirm merge is allowed, then
-   run
-   `glab mr merge <iid> --repo <project-url> --sha <head-sha> --auto-merge=false --yes`.
+3. Enable auto-merge on the approved head right away so the host merges it as
+   soon as required checks pass; do not wait for CI and merge by hand. For
+   GitHub, follow the guarded merge steps in
+   [the GitHub workflow](references/github.md). On GitLab, run
+   `glab mr merge <iid> --repo <project-url> --sha <head-sha> --auto-merge --yes`
+   and verify `merge_when_pipeline_succeeds` is `true` on the live MR. If the
+   checks already passed, the same command merges at once. Being behind the
+   target branch's tip does not block a merge, even with fast-forward or
+   semi-linear merge methods: GitLab rebases during the merge when it can.
+   Rebase first only when GitLab reports `need_rebase` or `conflict`, or when
+   the head needs a fix that has since landed on the target branch. A rebase
+   discards the green pipeline, so never rebase only because the target moved.
    Use the project's merge settings; do not bypass protections or substitute an
-   approval or merge of a different revision. Check the live MR state and only
-   report it as merged when GitLab confirms it.
+   approval or merge of a different revision.
+4. Follow [the CI workflow](references/ci.md) while auto-merge waits. If a
+   required check fails, fix it within scope without asking again. After a new
+   head, approve it and enable auto-merge for it again. If the host cancels
+   auto-merge, check why and re-enable it for the same verified head once
+   allowed. Do not ask the user to repeat the merge command. Check the live
+   state and only report a request as merged when the host confirms it.
 
 ## Fix a selected request
 
@@ -177,13 +179,12 @@ approve or merge as part of the fix.
 
 ## Run a merge or fix batch
 
-Process each distinct selected request. Review and approve every selected
-request, then wait for their CI in parallel. Do not queue one request behind
-another's merge, and do not rebase a request in advance because another merge
-will move the target branch. Merge each request as soon as its own required
-checks pass. When several are ready at once, use the selection order as a
-tie-breaker unless the user specifies a merge order. Respect real dependencies
-between requests and all merge requirements.
+Process each distinct selected request. Review, approve and enable auto-merge on
+every selected request, then follow their CI in parallel. Do not queue one
+request behind another's merge, and do not rebase a request in advance because
+another merge will move the target branch. Respect real dependencies between
+requests and all merge requirements; if the user specifies a merge order, enable
+auto-merge on the next request only after the previous one merges.
 
 Before acting on each request, read its live state, head, base, and required
 checks again. Rebase or refresh a request only when the host reports that it
