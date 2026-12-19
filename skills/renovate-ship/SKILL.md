@@ -82,10 +82,13 @@ Use this step only when run without arguments or after a merge or fix attempt.
    `echo` around it; set the shell working directory or `--repo` instead. The
    tracker adopts only a call whose sole and final command is the update and
    whose last output line is the MR URL.
-2. Verify the saved tracker link when accessible. If automatic adoption is
-   unavailable or fails on GitLab, give the exact `/mr-track <full-mr-url>`
-   fallback for the owning TUI session. Do not submit it as a chat prompt, edit
-   tracker storage, or report an unverified link as tracked.
+2. Verify the saved tracker link when accessible. If automatic adoption fails,
+   first check that the update ran in the form above and rerun it if not. If it
+   still fails, use a supported agent-accessible tracking command or API in the
+   owning session and verify its saved link. Never ask the user to run
+   `/mr-track` or otherwise perform tracking. If no supported route works,
+   report the blocker and each unconfirmed URL. Do not edit tracker storage or
+   report an unverified link as tracked.
 
 ## Resolve dependency selectors
 

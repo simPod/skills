@@ -17,8 +17,8 @@
    in the result. Otherwise, read the live title and run
    `gh pr edit <full-pr-url> --title "<unchanged title>"` as a literal argument.
    Preserve all other fields. Verify the saved link. If neither route works,
-   report the unconfirmed URL; do not offer GitLab-only `/mr-track` as a GitHub
-   fallback or edit tracker storage.
+   report the unconfirmed URL. Do not ask the user to run tracking commands or
+   edit tracker storage.
 
 ## CI and merge
 
