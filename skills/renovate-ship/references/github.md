@@ -4,15 +4,15 @@
 
 1. Use the repository and host from the current Git remote. For the hosted
    Renovate App, list open PRs with
-   `gh pr list --repo <host/owner/repo> --state open --app renovate --json number,title,url,author`.
+   `gh pr list --repo <host/owner/repo> --state open --app renovate --json number,title,url,author,assignees`.
    Set an explicit `--limit`. If the result reaches it, or the project uses a
    different Renovate identity, enumerate all pages with
    `gh api --hostname <host> --paginate 'repos/<owner>/<repo>/pulls?state=open&per_page=100'`.
    Match the App or the configured bot against author metadata, not the PR title
    or branch. Include drafts and grouped updates.
-2. When tracking is authorized, check the owning session's saved links and
-   exclusions. For a missing link, use a direct
-   `gh api --hostname <host> repos/<owner>/<repo>/pulls/<number>` if the
+2. When tracking is authorized, apply the assignee rule in `SKILL.md`, then check
+   the owning session's saved links and exclusions. For a missing link, use a
+   direct `gh api --hostname <host> repos/<owner>/<repo>/pulls/<number>` if the
    installed tracker supports GitHub API adoption. Keep the canonical `html_url`
    in the result. Otherwise, read the live title and run
    `gh pr edit <full-pr-url> --title "<unchanged title>"` as a literal argument.

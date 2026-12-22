@@ -12,7 +12,8 @@ description:
 Use the current OpenCode session and repository. Interpret the requested action
 and dependency selection from the user's wording. The standard forms are:
 
-- No arguments: discover and track open Renovate requests.
+- No arguments: discover open Renovate requests and track those not assigned to
+  someone else.
 - `see all` (alias `see all mrs`): show release notes for every open Renovate
   request without tracking.
 - `see <dependency>[, <dependency> ...]`: show release notes for selected
@@ -70,6 +71,12 @@ branch.
 ## Track open requests
 
 Use this step only when run without arguments or after a merge or fix attempt.
+
+Track a request only if it has no assignee or the authenticated user is one of
+its assignees. Compare live assignee usernames with the authenticated account
+(`glab api user` or `gh api user`). Do not track a request assigned only to other
+people unless the user asks for it. Do not remove a link that is already saved.
+Report skipped requests briefly, with their assignee.
 
 1. Reconcile canonical URLs with native sidebar tracking in the owning session
    family. Skip existing links and respect explicit exclusions. For GitHub, use
@@ -199,7 +206,8 @@ request is blocked, report the blocker and continue with other selected requests
 that can proceed independently.
 
 After each request attempt, including a blocked attempt, list the project's open
-Renovate requests again and track new ones in the same session. Tracking does
+Renovate requests again and track new eligible ones in the same session, using
+the assignee rule in [Track open requests](#track-open-requests). Tracking does
 not add them to the batch. Report each selected link and result, confirmed new
 links, and any CI or tracking still pending. Run the refresh before replying; do
 not claim to discover new MRs between turns.
