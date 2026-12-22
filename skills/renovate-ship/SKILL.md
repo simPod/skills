@@ -76,7 +76,9 @@ Track a request only if it has no assignee or the authenticated user is one of
 its assignees. Compare live assignee usernames with the authenticated account
 (`glab api user` or `gh api user`). Do not track a request assigned only to other
 people unless the user asks for it. Do not remove a link that is already saved.
-Report skipped requests briefly, with their assignee.
+Report skipped requests briefly, with their assignee. Track eligible requests
+even when their CI is running or failed; tracking does not depend on whether they
+can merge.
 
 1. Reconcile canonical URLs with native sidebar tracking in the owning session
    family. Skip existing links and respect explicit exclusions. For GitHub, use
